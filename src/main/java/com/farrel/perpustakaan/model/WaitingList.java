@@ -33,7 +33,4 @@ public class WaitingList {
         this.tanggalDaftarTunggu = tanggalDaftarTunggu;
     }
 
-    
-
-    
 }

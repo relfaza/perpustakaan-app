@@ -5,13 +5,13 @@ import java.time.temporal.ChronoUnit;
 
 public class Peminjaman {
     private int id;
-    private Buku book;
-    private Anggota member;
+    private Buku buku;
+    private Anggota anggota;
     private LocalDate tanggalPinjam;
     private LocalDate tanggalJatuhTempo;
     private LocalDate  tanggalKembali;
     private StatusPeminjaman status;
-    private double dendaDibaayar;
+    private double dendaDibayar;
     
     public int getId() {
         return id;
@@ -19,17 +19,17 @@ public class Peminjaman {
     public void setId(int id) {
         this.id = id;
     }
-    public Buku getBook() {
-        return book;
+    public Buku getBuku() {
+        return buku;
     }
-    public void setBook(Buku book) {
-        this.book = book;
+    public void setBuku(Buku buku) {
+        this.buku = buku;
     }
-    public Anggota getMember() {
-        return member;
+    public Anggota getAnggota() {
+        return anggota;
     }
-    public void setMember(Anggota member) {
-        this.member = member;
+    public void setAnggota(Anggota anggota) {
+        this.anggota = anggota;
     }
     public LocalDate getTanggalPinjam() {
         return tanggalPinjam;
@@ -55,14 +55,18 @@ public class Peminjaman {
     public void setStatus(StatusPeminjaman status) {
         this.status = status;
     }
-    public double getDendaDibaayar() {
-        return dendaDibaayar;
+    public double getDendaDibayar() {
+        return dendaDibayar;
     }
-    public void setDendaDibaayar(double dendaDibaayar) {
-        this.dendaDibaayar = dendaDibaayar;
+    public void setDendaDibayar(double dendaDibayar) {
+        this.dendaDibayar = dendaDibayar;
     }
 
     public boolean isTelat() {
+        if (tanggalKembali == null) {
+            return false;
+        }
+
         return tanggalKembali.isAfter(tanggalJatuhTempo);
     }
 
