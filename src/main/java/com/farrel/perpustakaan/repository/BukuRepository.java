@@ -5,7 +5,7 @@ import java.util.List;
 import com.farrel.perpustakaan.model.Buku;
 
 public interface BukuRepository {
-    Buku save(Buku buku);
+    void save(Buku buku);
     List<Buku> findAll();
     Buku findById(int id);
     List<Buku> findByJudulOrPenulisOrKategori(String keyword);
