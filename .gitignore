@@ -2,3 +2,4 @@ target/
 *.class
 .vscode/
 config.properties
+*:Zone.Identifier
