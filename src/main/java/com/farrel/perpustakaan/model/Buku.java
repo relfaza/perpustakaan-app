@@ -1,12 +1,14 @@
 package com.farrel.perpustakaan.model;
 
+import java.math.BigDecimal;
+
 public class Buku {
     private int id;
     private String judul;
     private String penulis;
     private String kategori;
     private int jumlahHalaman;
-    private double harga;
+    private BigDecimal harga;
     private int stok;
 
     public int getId() {
@@ -44,10 +46,10 @@ public class Buku {
         this.jumlahHalaman = jumlahHalaman;
     }
 
-    public double getHarga() {
+    public BigDecimal getHarga() {
         return harga;
     }
-    public void setHarga(double harga) {
+    public void setHarga(BigDecimal harga) {
         this.harga = harga;
     }
     
