@@ -1,5 +1,6 @@
 package com.farrel.perpustakaan.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
@@ -11,7 +12,7 @@ public class Peminjaman {
     private LocalDate tanggalJatuhTempo;
     private LocalDate  tanggalKembali;
     private StatusPeminjaman status;
-    private double dendaDibayar;
+    private BigDecimal dendaDibayar;
     
     public int getId() {
         return id;
@@ -55,10 +56,10 @@ public class Peminjaman {
     public void setStatus(StatusPeminjaman status) {
         this.status = status;
     }
-    public double getDendaDibayar() {
+    public BigDecimal getDendaDibayar() {
         return dendaDibayar;
     }
-    public void setDendaDibayar(double dendaDibayar) {
+    public void setDendaDibayar(BigDecimal dendaDibayar) {
         this.dendaDibayar = dendaDibayar;
     }
 
