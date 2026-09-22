@@ -1,10 +1,12 @@
 package com.farrel.perpustakaan.model;
 
+import java.math.BigDecimal;
+
 public class Anggota {
     private int id;
     private String nama;
     private TipeAnggota tipe;
-    private double totalDendaBelumBayar;
+    private BigDecimal totalDendaBelumBayar;
     
     public int getId() {
         return id;
@@ -24,10 +26,10 @@ public class Anggota {
     public void setTipe(TipeAnggota tipe) {
         this.tipe = tipe;
     }
-    public double getTotalDendaBelumBayar() {
+    public BigDecimal getTotalDendaBelumBayar() {
         return totalDendaBelumBayar;
     }
-    public void setTotalDendaBelumBayar(double totalDendaBelumBayar) {
+    public void setTotalDendaBelumBayar(BigDecimal totalDendaBelumBayar) {
         this.totalDendaBelumBayar = totalDendaBelumBayar;
     }
 }
