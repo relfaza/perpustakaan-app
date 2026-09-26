@@ -92,6 +92,47 @@ public class PeminjamanRepositoryImpl implements PeminjamanRepository {
     }
 
     @Override 
+    public Peminjaman findById(int id) {
+        Peminjaman peminjaman = null;
+        String sql = "SELECT * FROM Peminjaman WHERE id = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    peminjaman = new Peminjaman();
+                    peminjaman.setId(rs.getInt("id"));
+
+                    Buku buku = new Buku();
+                    buku.setId(rs.getInt("id_buku"));
+                    peminjaman.setBuku(buku);
+
+                    Anggota anggota = new Anggota();
+                    anggota.setId(rs.getInt("id_anggota"));
+                    peminjaman.setAnggota(anggota);
+
+                    peminjaman.setTanggalPinjam(rs.getDate("tanggal_pinjam").toLocalDate());
+                    peminjaman.setTanggalJatuhTempo(rs.getDate("tanggal_jatuh_tempo").toLocalDate());
+
+                    Date tglKembali = rs.getDate("tanggal_kembali");
+                    if (tglKembali != null) { 
+                        peminjaman.setTanggalKembali(tglKembali.toLocalDate());
+                    }
+
+                    peminjaman.setStatus(StatusPeminjaman.valueOf(rs.getString("status")));
+                    peminjaman.setDendaDibayar(rs.getBigDecimal("denda_dibayar"));
+                }
+            }
+            
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return peminjaman;
+    }
+
+    @Override 
     public List<Peminjaman> findByAnggotaId(int id) {
         List<Peminjaman> daftarDipinjam = new ArrayList<>();
         String sql = "SELECT * FROM peminjaman WHERE id_anggota = ?";
