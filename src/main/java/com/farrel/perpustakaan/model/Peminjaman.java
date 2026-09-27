@@ -71,18 +71,15 @@ public class Peminjaman {
         return tanggalKembali.isAfter(tanggalJatuhTempo);
     }
 
-    public double hitungDenda() {
+    public BigDecimal hitungDenda() {
         if (!isTelat()) {
-            return 0;
+            return BigDecimal.ZERO;
         }
 
-        long hariTerlambat = ChronoUnit.DAYS.between( 
-            tanggalJatuhTempo,
-            tanggalKembali
-        );
+        long hariTerlambat = ChronoUnit.DAYS.between(tanggalJatuhTempo, tanggalKembali);
 
-        double dendaPerHari = 2000;
-        double total = hariTerlambat * dendaPerHari;
+        BigDecimal dendaPerHari = BigDecimal.valueOf(2000);
+        BigDecimal total = BigDecimal.valueOf(hariTerlambat).multiply(dendaPerHari);
 
         return total;
            
