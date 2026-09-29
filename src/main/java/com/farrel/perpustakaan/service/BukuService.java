@@ -15,6 +15,10 @@ public class BukuService {
         bukuRepository.save(buku);
     }
 
+    public List<Buku> tampilkanSemuaBuku() {
+        return bukuRepository.findAll();
+    }
+
     public List<Buku> cariBuku(String keyword) {
         return bukuRepository.findByJudulOrPenulisOrKategori(keyword);
     }
