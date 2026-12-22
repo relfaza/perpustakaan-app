@@ -15,7 +15,7 @@ public class WaitingListRepositoryImpl implements WaitingListRepository {
         this.connection = connection;
     }
 
-    @Override 
+    @Override
     public void save(WaitingList waitingList) {
         String sql = "INSERT INTO waiting_list (id_buku, id_anggota, tanggal_daftar_tunggu) VALUES (?, ?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -24,14 +24,14 @@ public class WaitingListRepositoryImpl implements WaitingListRepository {
             stmt.setDate(3, Date.valueOf(waitingList.getTanggalDaftarTunggu()));
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menyimpan waiting list: " + e.getMessage(), e);
         }
     }
 
-    @Override 
+    @Override
     public List<WaitingList> findByBukuId(int id) {
         List<WaitingList> daftarTunggu = new ArrayList<>();
-        String sql = "SELECT * FROM waiting_list WHERE id_buku = ?";
+        String sql = "SELECT * FROM waiting_list WHERE id_buku = ? ORDER BY tanggal_daftar_tunggu ASC, id ASC";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -40,7 +40,7 @@ public class WaitingListRepositoryImpl implements WaitingListRepository {
                 while (rs.next()) {
                     WaitingList penunggu = new WaitingList();
                     penunggu.setId(rs.getInt("id"));
-                    
+
                     Buku buku = new Buku();
                     buku.setId(id);
                     penunggu.setBuku(buku);
@@ -53,24 +53,24 @@ public class WaitingListRepositoryImpl implements WaitingListRepository {
 
                     daftarTunggu.add(penunggu);
                 }
-            } 
+            }
 
         } catch (SQLException e) {
-           e.printStackTrace();
+            throw new RuntimeException("Gagal mengambil waiting list: " + e.getMessage(), e);
         }
 
         return daftarTunggu;
     }
 
-    @Override 
+    @Override
     public void delete(int id) {
         String sql = "DELETE FROM waiting_list WHERE id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menghapus waiting list: " + e.getMessage(), e);
         }
     }
-    
+
 }

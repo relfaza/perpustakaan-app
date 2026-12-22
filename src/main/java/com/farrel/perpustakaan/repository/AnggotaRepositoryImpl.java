@@ -1,5 +1,6 @@
 package com.farrel.perpustakaan.repository;
 
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ public class AnggotaRepositoryImpl implements AnggotaRepository {
         this.connection = connection;
     }
 
-    @Override 
+    @Override
     public void save(Anggota anggota) {
         String sql = "INSERT INTO anggota (nama, tipe, total_denda_belum_bayar) VALUES (?, ?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -23,45 +24,35 @@ public class AnggotaRepositoryImpl implements AnggotaRepository {
             } else {
                 stmt.setNull(2, Types.VARCHAR);
             }
-            stmt.setBigDecimal(3, anggota.getTotalDendaBelumBayar());
+            BigDecimal denda = anggota.getTotalDendaBelumBayar() != null
+                    ? anggota.getTotalDendaBelumBayar()
+                    : BigDecimal.ZERO;
+            stmt.setBigDecimal(3, denda);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menyimpan anggota: " + e.getMessage(), e);
         }
     }
 
-    @Override 
+    @Override
     public List<Anggota> findAll() {
-       List<Anggota> daftarAnggota = new ArrayList<>();
-       String sql = "SELECT * FROM anggota";
+        List<Anggota> daftarAnggota = new ArrayList<>();
+        String sql = "SELECT * FROM anggota ORDER BY id ASC";
 
-       try (PreparedStatement stmt = connection.prepareStatement(sql); 
-            ResultSet rs = stmt.executeQuery()) {
+        try (PreparedStatement stmt = connection.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
 
-                while (rs.next()) {
-                    Anggota anggota = new Anggota();
-                    anggota.setId(rs.getInt("id"));
-                    anggota.setNama(rs.getString("nama"));
-                    String tipeStr = rs.getString("tipe");
-                    if (tipeStr != null) {
-                        try {
-                            anggota.setTipe(TipeAnggota.valueOf(tipeStr.toUpperCase()));
-                        } catch (IllegalArgumentException e) {
-                            anggota.setTipe(null);
-                        }
-                    }
-                    anggota.setTotalDendaBelumBayar(rs.getBigDecimal("total_denda_belum_bayar"));
-                    daftarAnggota.add(anggota);
-                }
-        
-       } catch (SQLException e) {
-            e.printStackTrace();
-       }
+            while (rs.next()) {
+                daftarAnggota.add(mapResultSetToAnggota(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal mengambil daftar anggota: " + e.getMessage(), e);
+        }
 
-       return daftarAnggota;
+        return daftarAnggota;
     }
 
-    @Override 
+    @Override
     public Anggota findById(int id) {
         Anggota anggota = null;
         String sql = "SELECT * FROM anggota WHERE id = ?";
@@ -71,29 +62,17 @@ public class AnggotaRepositoryImpl implements AnggotaRepository {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    anggota = new Anggota();
-                    anggota.setId(rs.getInt("id"));
-                    anggota.setNama(rs.getString("nama"));
-                    String tipeStr = rs.getString("tipe");
-                    if (tipeStr != null) {
-                        try {
-                            anggota.setTipe(TipeAnggota.valueOf(tipeStr.toUpperCase()));
-                        } catch (IllegalArgumentException e) {
-                            anggota.setTipe(null);
-                        }
-                    }
-                    anggota.setTotalDendaBelumBayar(rs.getBigDecimal("total_denda_belum_bayar"));
+                    anggota = mapResultSetToAnggota(rs);
                 }
             }
-
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mencari anggota berdasarkan ID: " + e.getMessage(), e);
         }
 
         return anggota;
     }
 
-    @Override 
+    @Override
     public void update(Anggota anggota) {
         String sql = "UPDATE anggota SET nama = ?, tipe = ?, total_denda_belum_bayar = ? WHERE id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -103,22 +82,42 @@ public class AnggotaRepositoryImpl implements AnggotaRepository {
             } else {
                 stmt.setNull(2, Types.VARCHAR);
             }
-            stmt.setBigDecimal(3, anggota.getTotalDendaBelumBayar());
+            BigDecimal denda = anggota.getTotalDendaBelumBayar() != null
+                    ? anggota.getTotalDendaBelumBayar()
+                    : BigDecimal.ZERO;
+            stmt.setBigDecimal(3, denda);
             stmt.setInt(4, anggota.getId());
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal memperbarui anggota: " + e.getMessage(), e);
         }
     }
 
-    @Override 
+    @Override
     public void delete(int id) {
         String sql = "DELETE FROM anggota WHERE id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menghapus anggota: " + e.getMessage(), e);
         }
+    }
+
+    private Anggota mapResultSetToAnggota(ResultSet rs) throws SQLException {
+        Anggota anggota = new Anggota();
+        anggota.setId(rs.getInt("id"));
+        anggota.setNama(rs.getString("nama"));
+        String tipeStr = rs.getString("tipe");
+        if (tipeStr != null) {
+            try {
+                anggota.setTipe(TipeAnggota.valueOf(tipeStr.toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                anggota.setTipe(null);
+            }
+        }
+        BigDecimal denda = rs.getBigDecimal("total_denda_belum_bayar");
+        anggota.setTotalDendaBelumBayar(denda != null ? denda : BigDecimal.ZERO);
+        return anggota;
     }
 }

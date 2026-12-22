@@ -1,5 +1,6 @@
 package com.farrel.perpustakaan.repository;
 
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.List;
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ public class PeminjamanRepositoryImpl implements PeminjamanRepository {
         this.connection = connection;
     }
 
-    @Override 
+    @Override
     public void save(Peminjaman peminjaman) {
         String sql = "INSERT INTO peminjaman (id_buku, id_anggota, tanggal_pinjam, tanggal_jatuh_tempo, tanggal_kembali, status, denda_dibayar) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
@@ -38,217 +39,157 @@ public class PeminjamanRepositoryImpl implements PeminjamanRepository {
                 stmt.setNull(6, Types.VARCHAR);
             }
 
-            stmt.setBigDecimal(7, peminjaman.getDendaDibayar());
+            BigDecimal denda = peminjaman.getDendaDibayar() != null
+                    ? peminjaman.getDendaDibayar()
+                    : BigDecimal.ZERO;
+            stmt.setBigDecimal(7, denda);
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menyimpan peminjaman: " + e.getMessage(), e);
         }
     }
 
-    @Override 
+    @Override
     public List<Peminjaman> findAll() {
         List<Peminjaman> daftarPeminjam = new ArrayList<>();
-        String sql = "SELECT * FROM peminjaman";
+        String sql = "SELECT * FROM peminjaman ORDER BY id ASC";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql); 
+        try (PreparedStatement stmt = connection.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-             
-            while(rs.next()) {
-                Peminjaman peminjaman = new Peminjaman();
-                peminjaman.setId(rs.getInt("id"));
 
-                Buku buku = new Buku();
-                buku.setId(rs.getInt("id_buku"));
-                peminjaman.setBuku(buku);
-
-                Anggota anggota = new Anggota();
-                anggota.setId(rs.getInt("id_anggota"));
-                peminjaman.setAnggota(anggota);
-
-                peminjaman.setTanggalPinjam(rs.getDate("tanggal_pinjam").toLocalDate());
-                peminjaman.setTanggalJatuhTempo(rs.getDate("tanggal_jatuh_tempo").toLocalDate());
-
-                Date tglKembali = rs.getDate("tanggal_kembali");
-                if (tglKembali != null) {
-                    peminjaman.setTanggalKembali(tglKembali.toLocalDate());
-                } else {
-                    peminjaman.setTanggalKembali(null);
-                }
-
-                String statusStr = rs.getString("status");
-                if (statusStr != null) {
-                    peminjaman.setStatus(StatusPeminjaman.valueOf(statusStr.toUpperCase()));
-                } 
-
-                peminjaman.setDendaDibayar(rs.getBigDecimal("denda_dibayar"));
-                daftarPeminjam.add(peminjaman);
+            while (rs.next()) {
+                daftarPeminjam.add(mapResultSetToPeminjaman(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mengambil daftar peminjaman: " + e.getMessage(), e);
         }
 
         return daftarPeminjam;
     }
 
-    @Override 
+    @Override
     public Peminjaman findById(int id) {
         Peminjaman peminjaman = null;
-        String sql = "SELECT * FROM Peminjaman WHERE id = ?";
+        String sql = "SELECT * FROM peminjaman WHERE id = ?";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    peminjaman = new Peminjaman();
-                    peminjaman.setId(rs.getInt("id"));
-
-                    Buku buku = new Buku();
-                    buku.setId(rs.getInt("id_buku"));
-                    peminjaman.setBuku(buku);
-
-                    Anggota anggota = new Anggota();
-                    anggota.setId(rs.getInt("id_anggota"));
-                    peminjaman.setAnggota(anggota);
-
-                    peminjaman.setTanggalPinjam(rs.getDate("tanggal_pinjam").toLocalDate());
-                    peminjaman.setTanggalJatuhTempo(rs.getDate("tanggal_jatuh_tempo").toLocalDate());
-
-                    Date tglKembali = rs.getDate("tanggal_kembali");
-                    if (tglKembali != null) { 
-                        peminjaman.setTanggalKembali(tglKembali.toLocalDate());
-                    }
-
-                    peminjaman.setStatus(StatusPeminjaman.valueOf(rs.getString("status")));
-                    peminjaman.setDendaDibayar(rs.getBigDecimal("denda_dibayar"));
+                    peminjaman = mapResultSetToPeminjaman(rs);
                 }
             }
-            
+
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mencari peminjaman berdasarkan ID: " + e.getMessage(), e);
         }
 
         return peminjaman;
     }
 
-    @Override 
+    @Override
     public List<Peminjaman> findByAnggotaId(int id) {
         List<Peminjaman> daftarDipinjam = new ArrayList<>();
-        String sql = "SELECT * FROM peminjaman WHERE id_anggota = ?";
+        String sql = "SELECT * FROM peminjaman WHERE id_anggota = ? ORDER BY id ASC";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    Peminjaman infoPinjaman = new Peminjaman();
-                    infoPinjaman.setId(rs.getInt("id"));
-                    
-                    Buku buku = new Buku();
-                    buku.setId(rs.getInt("id_buku"));
-                    infoPinjaman.setBuku(buku);
-
-                    Anggota anggtota = new Anggota();
-                    anggtota.setId(id);
-                    infoPinjaman.setAnggota(anggtota);
-
-                    infoPinjaman.setTanggalPinjam(rs.getDate("tanggal_pinjam").toLocalDate());
-                    infoPinjaman.setTanggalJatuhTempo(rs.getDate("tanggal_jatuh_tempo").toLocalDate());
-
-                    Date tglKembali = rs.getDate("tanggal_kembali");
-                    if(tglKembali != null) {
-                        infoPinjaman.setTanggalKembali(tglKembali.toLocalDate());
-                    } else {
-                        infoPinjaman.setTanggalKembali(null);
-                    }
-
-                    String statusStr = rs.getString("status");
-                    if (statusStr != null) {
-                        infoPinjaman.setStatus(StatusPeminjaman.valueOf(statusStr.toUpperCase()));
-                    }
-
-                    infoPinjaman.setDendaDibayar(rs.getBigDecimal("denda_dibayar"));
-                    daftarDipinjam.add(infoPinjaman);
+                    daftarDipinjam.add(mapResultSetToPeminjaman(rs));
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mengambil riwayat peminjaman anggota: " + e.getMessage(), e);
         }
 
         return daftarDipinjam;
     }
 
-    @Override 
+    @Override
     public List<Peminjaman> findByBukuId(int id) {
         List<Peminjaman> daftarPeminjamBuku = new ArrayList<>();
-        String sql = "SELECT * FROM peminjaman WHERE id_buku = ?";
+        String sql = "SELECT * FROM peminjaman WHERE id_buku = ? ORDER BY id ASC";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    Peminjaman infoPinjaman = new Peminjaman();
-                    infoPinjaman.setId(rs.getInt("id"));
-
-                    Buku buku = new Buku();
-                    buku.setId(id); 
-                    infoPinjaman.setBuku(buku);
-                    
-                    Anggota anggtota = new Anggota();
-                    anggtota.setId(rs.getInt("id_anggota"));
-                    infoPinjaman.setAnggota(anggtota);
-
-                    infoPinjaman.setTanggalPinjam(rs.getDate("tanggal_pinjam").toLocalDate());
-                    infoPinjaman.setTanggalJatuhTempo(rs.getDate("tanggal_jatuh_tempo").toLocalDate());
-
-                    Date tglKembali = rs.getDate("tanggal_kembali");
-                    if(tglKembali != null) {
-                        infoPinjaman.setTanggalKembali(tglKembali.toLocalDate());
-                    } else {
-                        infoPinjaman.setTanggalKembali(null);
-                    }
-
-                    String statusStr = rs.getString("status");
-                    if (statusStr != null) {
-                        infoPinjaman.setStatus(StatusPeminjaman.valueOf(statusStr.toUpperCase()));
-                    }
-
-                    infoPinjaman.setDendaDibayar(rs.getBigDecimal("denda_dibayar"));
-                    daftarPeminjamBuku.add(infoPinjaman);
+                    daftarPeminjamBuku.add(mapResultSetToPeminjaman(rs));
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mengambil riwayat peminjaman buku: " + e.getMessage(), e);
         }
 
         return daftarPeminjamBuku;
     }
 
-    @Override 
+    @Override
     public void update(Peminjaman peminjaman) {
         String sql = "UPDATE peminjaman SET tanggal_kembali = ?, status = ?, denda_dibayar = ? WHERE id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             if (peminjaman.getTanggalKembali() != null) {
                 stmt.setDate(1, Date.valueOf(peminjaman.getTanggalKembali()));
             } else {
-                stmt.setNull(1, Types.DATE); 
+                stmt.setNull(1, Types.DATE);
             }
 
             if (peminjaman.getStatus() != null) {
                 stmt.setString(2, peminjaman.getStatus().name());
             } else {
-                stmt.setNull(2, Types.VARCHAR); 
+                stmt.setNull(2, Types.VARCHAR);
             }
 
-            stmt.setBigDecimal(3, peminjaman.getDendaDibayar());
+            BigDecimal denda = peminjaman.getDendaDibayar() != null
+                    ? peminjaman.getDendaDibayar()
+                    : BigDecimal.ZERO;
+            stmt.setBigDecimal(3, denda);
             stmt.setInt(4, peminjaman.getId());
 
             stmt.executeUpdate();
-            
+
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal memperbarui peminjaman: " + e.getMessage(), e);
         }
+    }
+
+    private Peminjaman mapResultSetToPeminjaman(ResultSet rs) throws SQLException {
+        Peminjaman peminjaman = new Peminjaman();
+        peminjaman.setId(rs.getInt("id"));
+
+        Buku buku = new Buku();
+        buku.setId(rs.getInt("id_buku"));
+        peminjaman.setBuku(buku);
+
+        Anggota anggota = new Anggota();
+        anggota.setId(rs.getInt("id_anggota"));
+        peminjaman.setAnggota(anggota);
+
+        Date tglPinjam = rs.getDate("tanggal_pinjam");
+        if (tglPinjam != null) {
+            peminjaman.setTanggalPinjam(tglPinjam.toLocalDate());
+        }
+
+        Date tglJatuhTempo = rs.getDate("tanggal_jatuh_tempo");
+        if (tglJatuhTempo != null) {
+            peminjaman.setTanggalJatuhTempo(tglJatuhTempo.toLocalDate());
+        }
+
+        Date tglKembali = rs.getDate("tanggal_kembali");
+        peminjaman.setTanggalKembali(tglKembali != null ? tglKembali.toLocalDate() : null);
+
+        String statusStr = rs.getString("status");
+        if (statusStr != null) {
+            peminjaman.setStatus(StatusPeminjaman.valueOf(statusStr.toUpperCase()));
+        }
+
+        BigDecimal denda = rs.getBigDecimal("denda_dibayar");
+        peminjaman.setDendaDibayar(denda != null ? denda : BigDecimal.ZERO);
+        return peminjaman;
     }
 }

@@ -24,38 +24,30 @@ public class BukuRepositoryImpl implements BukuRepository {
             stmt.setInt(6, buku.getStok());
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menyimpan buku: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public List<Buku> findAll() {   
+    public List<Buku> findAll() {
         List<Buku> daftarBuku = new ArrayList<>();
-        String sql = "SELECT * FROM buku";
+        String sql = "SELECT * FROM buku ORDER BY id ASC";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql);
-            ResultSet rs = stmt.executeQuery()) {
+             ResultSet rs = stmt.executeQuery()) {
 
-                while(rs.next()) {
-                    Buku buku = new Buku();
-                    buku.setId(rs.getInt("id"));
-                    buku.setJudul(rs.getString("judul"));
-                    buku.setPenulis(rs.getString("penulis"));
-                    buku.setKategori(rs.getString("kategori"));
-                    buku.setJumlahHalaman(rs.getInt("jumlah_halaman"));
-                    buku.setHarga(rs.getBigDecimal("harga"));
-                    buku.setStok(rs.getInt("stok"));
-                    daftarBuku.add(buku);
-                }
+            while (rs.next()) {
+                daftarBuku.add(mapResultSetToBuku(rs));
+            }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mengambil daftar buku: " + e.getMessage(), e);
         }
 
         return daftarBuku;
     }
 
     @Override
-    public Buku findById(int id) { 
+    public Buku findById(int id) {
         Buku buku = null;
         String sql = "SELECT * FROM buku WHERE id = ?";
 
@@ -64,29 +56,21 @@ public class BukuRepositoryImpl implements BukuRepository {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    buku = new Buku();
-                    buku.setId(rs.getInt("id"));
-                    buku.setJudul(rs.getString("judul"));
-                    buku.setPenulis(rs.getString("penulis"));
-                    buku.setKategori(rs.getString("kategori"));
-                    buku.setJumlahHalaman(rs.getInt("jumlah_halaman"));
-                    buku.setHarga(rs.getBigDecimal("harga"));
-                    buku.setStok(rs.getInt("stok"));
+                    buku = mapResultSetToBuku(rs);
                 }
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mencari buku berdasarkan ID: " + e.getMessage(), e);
         }
 
         return buku;
-
-    } 
+    }
 
     @Override
-    public List<Buku> findByJudulOrPenulisOrKategori(String keyword) { 
+    public List<Buku> findByJudulOrPenulisOrKategori(String keyword) {
         List<Buku> daftarBukuByKey = new ArrayList<>();
-        String sql = "SELECT * FROM buku WHERE judul LIKE ? OR penulis LIKE ? OR kategori LIKE ?";
+        String sql = "SELECT * FROM buku WHERE judul ILIKE ? OR penulis ILIKE ? OR kategori ILIKE ? ORDER BY id ASC";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             String queryParam = "%" + keyword + "%";
@@ -96,24 +80,16 @@ public class BukuRepositoryImpl implements BukuRepository {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    Buku buku = new Buku();
-                    buku.setId(rs.getInt("id"));
-                    buku.setJudul(rs.getString("judul"));
-                    buku.setPenulis(rs.getString("penulis"));
-                    buku.setKategori(rs.getString("kategori"));
-                    buku.setJumlahHalaman(rs.getInt("jumlah_halaman"));
-                    buku.setHarga(rs.getBigDecimal("harga"));
-                    buku.setStok(rs.getInt("stok"));
-                    daftarBukuByKey.add(buku);
+                    daftarBukuByKey.add(mapResultSetToBuku(rs));
                 }
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mencari buku: " + e.getMessage(), e);
         }
 
         return daftarBukuByKey;
-    } 
+    }
 
     @Override
     public void update(Buku buku) {
@@ -128,10 +104,10 @@ public class BukuRepositoryImpl implements BukuRepository {
             stmt.setInt(7, buku.getId());
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal memperbarui buku: " + e.getMessage(), e);
         }
-    } 
-    
+    }
+
     @Override
     public void delete(int id) {
         String sql = "DELETE FROM buku WHERE id = ?";
@@ -139,7 +115,19 @@ public class BukuRepositoryImpl implements BukuRepository {
             stmt.setInt(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menghapus buku: " + e.getMessage(), e);
         }
-    } 
+    }
+
+    private Buku mapResultSetToBuku(ResultSet rs) throws SQLException {
+        Buku buku = new Buku();
+        buku.setId(rs.getInt("id"));
+        buku.setJudul(rs.getString("judul"));
+        buku.setPenulis(rs.getString("penulis"));
+        buku.setKategori(rs.getString("kategori"));
+        buku.setJumlahHalaman(rs.getInt("jumlah_halaman"));
+        buku.setHarga(rs.getBigDecimal("harga"));
+        buku.setStok(rs.getInt("stok"));
+        return buku;
+    }
 }

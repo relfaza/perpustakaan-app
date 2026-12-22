@@ -64,7 +64,7 @@ public class Peminjaman {
     }
 
     public boolean isTelat() {
-        if (tanggalKembali == null) {
+        if (tanggalKembali == null || tanggalJatuhTempo == null) {
             return false;
         }
 
