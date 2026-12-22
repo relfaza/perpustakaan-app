@@ -11,7 +11,9 @@ public class App {
     public static void main(String[] args) {
         try {
             Properties props = new Properties();
-            props.load(new FileInputStream("config.properties"));
+            try (FileInputStream fis = new FileInputStream("config.properties")) {
+                props.load(fis);
+            }
             
             String url = props.getProperty("db.url");
             String user = props.getProperty("db.user");
