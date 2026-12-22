@@ -1,99 +1,99 @@
-# Sistem Manajemen Perpustakaan (`PerpustakaanApp`)
+# Library Management System (`PerpustakaanApp`)
 
-Aplikasi console (CLI) berbasis **Java** dan **PostgreSQL** untuk mengelola koleksi buku fisik, data anggota, transaksi peminjaman/pengembalian, antrian waiting list, dan laporan perpustakaan. Project ini dirancang menggunakan **Layered Architecture** (Model, Repository, Service) tanpa framework sebagai latihan backend murni.
-
----
-
-## Fitur Utama
-
-- **Manajemen Buku**
-  - Tambah buku baru (judul, penulis, kategori, jumlah halaman, harga, stok).
-  - Lihat seluruh daftar buku.
-  - Cari buku berdasarkan judul, penulis, atau kategori (*case-insensitive*).
-  - Dukungan update & hapus buku pada layer service/repository.
-- **Manajemen Anggota**
-  - Pendaftaran anggota baru dengan tipe `REGULAR` atau `PREMIUM`.
-  - Dukungan upgrade/downgrade tipe anggota dan hapus anggota pada layer service/repository.
-- **Transaksi Peminjaman & Pengembalian**
-  - Validasi stok buku, tunggakan denda, dan limit peminjaman aktif per tipe anggota.
-  - Otomatis masuk ke **Waiting List** (FIFO) apabila stok buku habis, serta notifikasi otomatis saat buku dikembalikan.
-  - Perhitungan jatuh tempo dan denda keterlambatan otomatis menggunakan `java.time.LocalDate` dan `BigDecimal`.
-- **Laporan**
-  - Top 3 buku terpopuler berdasarkan jumlah peminjaman.
-  - Ranking anggota berdasarkan total denda yang pernah dibayar.
-  - Ringkasan status stok (total stok tersedia vs buku yang sedang dipinjam).
+A console-based (CLI) backend application built with **Java** and **PostgreSQL** to manage physical books, library members, borrowing/returning transactions, waiting lists, and library reports. Designed using a clean **Layered Architecture** (Model, Repository, Service) without external frameworks as a pure backend OOP & JDBC project.
 
 ---
 
-## Aturan Bisnis
+## Key Features
 
-| Tipe Anggota | Durasi Pinjam | Limit Buku Aktif |
+- **Book Management**
+  - Add new books (title, author, category, page count, price, stock).
+  - View all books in the catalog.
+  - Search books by title, author, or category (*case-insensitive*).
+  - Update and delete book support in the service/repository layer.
+- **Member Management**
+  - Register new members with `REGULAR` or `PREMIUM` membership tiers.
+  - Upgrade/downgrade membership tier and delete member support in the service/repository layer.
+- **Borrowing & Returning Transactions**
+  - Validates book availability, unpaid fines, and active borrowing limits per membership tier.
+  - Automatic FIFO **Waiting List** registration when a book is out of stock, with automatic notification when a copy is returned.
+  - Automatic due date and late fine calculation using `java.time.LocalDate` and `BigDecimal`.
+- **Reports**
+  - Top 3 most borrowed books.
+  - Member ranking by total fines paid.
+  - Stock status summary (total available copies vs. currently borrowed copies).
+
+---
+
+## Business Rules
+
+| Membership Tier | Loan Duration | Max Concurrent Books |
 |---|---|---|
-| `REGULAR` | 7 hari | Maksimal 2 buku |
-| `PREMIUM` | 14 hari | Maksimal 5 buku |
+| `REGULAR` | 7 days | 2 books |
+| `PREMIUM` | 14 days | 5 books |
 
-- **Denda keterlambatan**: **Rp2.000 / hari** setelah tanggal jatuh tempo, dibayarkan langsung pada saat pengembalian buku.
-- **Waiting List**: jika stok buku `0`, anggota otomatis didaftarkan ke antrian berdasarkan urutan pendaftaran terawal (*first-come-first-served*). Saat buku dikembalikan, anggota teratas di antrian akan mendapat notifikasi dan dihapus dari antrian.
+- **Late Fine**: **Rp2,000 / day** past the due date, paid directly upon returning the book.
+- **Waiting List**: If book stock is `0`, the member is automatically added to a first-come-first-served queue. When a copy is returned, the first member in the queue is notified and removed from the waiting list.
 
 ---
 
-## Tech Stack & Prasyarat
+## Tech Stack & Prerequisites
 
-- **Java**: JDK 25 (sesuai konfigurasi `pom.xml`)
+- **Java**: JDK 25 (configured in `pom.xml`)
 - **Build Tool**: Apache Maven 3.9+
 - **Database**: PostgreSQL
-- **Library Utama**:
-  - `org.postgresql:postgresql:42.7.12` (JDBC Driver)
+- **Dependencies**:
+  - `org.postgresql:postgresql:42.7.12` (PostgreSQL JDBC Driver)
   - `junit:junit:4.13.2` (Unit Testing)
 
 ---
 
-## Struktur Proyek
+## Project Structure
 
 ```text
 perpustakaan-app/
 ├── docs/
-│   ├── class-diagram.md        # Rancangan class & layered architecture
-│   ├── database-design.md      # Rancangan tabel & relasi PostgreSQL
-│   ├── flowchart.md            # Alur proses pinjam & kembali buku
-│   └── requirement.md          # Spesifikasi kebutuhan aplikasi
+│   ├── class-diagram.md        # Class design & layered architecture
+│   ├── database-design.md      # PostgreSQL tables & relationships
+│   ├── flowchart.md            # Borrow & return workflow diagrams
+│   └── requirement.md          # Functional requirements specification
 ├── sql/
-│   └── schema.sql              # Script DDL pembuatan tabel PostgreSQL
+│   └── schema.sql              # PostgreSQL DDL schema script
 ├── src/
 │   ├── main/java/com/farrel/perpustakaan/
-│   │   ├── App.java            # Utilitas uji koneksi database
-│   │   ├── Main.java           # Entry point menu CLI utama
-│   │   ├── exceptions/         # Checked custom exceptions
-│   │   ├── model/              # Entity & enum (Buku, Anggota, Peminjaman, WaitingList)
-│   │   ├── repository/         # Interface & implementasi JDBC PostgreSQL
-│   │   └── service/            # Logika bisnis & laporan
+│   │   ├── App.java            # Database connection test utility
+│   │   ├── Main.java           # Main CLI menu entry point
+│   │   ├── exceptions/         # Custom checked exceptions
+│   │   ├── model/              # Domain entities & enums (Buku, Anggota, Peminjaman, WaitingList)
+│   │   ├── repository/         # Repository interfaces & PostgreSQL JDBC implementations
+│   │   └── service/            # Business logic & reporting services
 │   └── test/java/com/farrel/perpustakaan/
 │       ├── AppTest.java
 │       └── PeminjamanServiceTest.java
-├── config.properties.example   # Template konfigurasi koneksi database
-└── pom.xml                     # Konfigurasi Maven
+├── config.properties.example   # Database configuration template
+└── pom.xml                     # Maven configuration
 ```
 
 ---
 
-## Cara Menjalankan
+## Getting Started
 
-### 1. Siapkan Database PostgreSQL
-Buat database baru di PostgreSQL (misalnya `perpustakaan`), lalu jalankan script skema:
+### 1. Set Up PostgreSQL Database
+Create a new database in PostgreSQL (e.g., `perpustakaan`) and execute the schema script:
 
 ```bash
 createdb perpustakaan
 psql -U postgres -d perpustakaan -f sql/schema.sql
 ```
 
-### 2. Konfigurasi Koneksi Database
-Salin `config.properties.example` menjadi `config.properties` di root project (file `config.properties` sudah di-ignore oleh Git):
+### 2. Configure Database Credentials
+Copy `config.properties.example` to `config.properties` in the project root (`config.properties` is ignored by Git):
 
 ```bash
 cp config.properties.example config.properties
 ```
 
-Isi sesuai kredensial PostgreSQL Anda:
+Update `config.properties` with your PostgreSQL credentials:
 
 ```properties
 db.url=jdbc:postgresql://localhost:5432/perpustakaan
@@ -101,25 +101,25 @@ db.user=postgres
 db.password=your_password
 ```
 
-### 3. Compile & Jalankan Aplikasi
+### 3. Build & Run
 
-Compile proyek dan jalankan unit test:
+Compile the project and run unit tests:
 
 ```bash
 mvn test
 ```
 
-Build classpath & jalankan menu utama (`Main`):
+Copy dependencies and run the main CLI application (`Main`):
 
 ```bash
 mvn compile dependency:copy-dependencies
 java -cp "target/classes:target/dependency/*" com.farrel.perpustakaan.Main
 ```
 
-> **Catatan (Windows PowerShell/CMD):** gunakan pemisah `;` alih-alih `:` pada `-cp`, misalnya:
+> **Note (Windows PowerShell/CMD):** Replace `:` with `;` in `-cp`, for example:
 > `java -cp "target/classes;target/dependency/*" com.farrel.perpustakaan.Main`
 
-Untuk sekadar mengetes koneksi database saja:
+To test the database connection only:
 
 ```bash
 java -cp "target/classes:target/dependency/*" com.farrel.perpustakaan.App
@@ -127,10 +127,10 @@ java -cp "target/classes:target/dependency/*" com.farrel.perpustakaan.App
 
 ---
 
-## Dokumentasi Desain
+## Design Documentation
 
-Detail perencanaan sistem dapat dibaca di folder `docs/`:
-- [Requirement](docs/requirement.md)
+Detailed system planning documents are available in the `docs/` directory:
+- [Requirements](docs/requirement.md)
 - [Class Diagram](docs/class-diagram.md)
 - [Database Design](docs/database-design.md)
 - [Flowchart](docs/flowchart.md)
